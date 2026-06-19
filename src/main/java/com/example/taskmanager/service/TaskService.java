@@ -9,6 +9,7 @@ import com.example.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import com.example.taskmanager.enums.Status;
 
 @Service
 @RequiredArgsConstructor
@@ -95,5 +96,50 @@ public class TaskService {
                         .assignedUserName(task.getAssignedTo().getName())
                         .build())
                 .toList();
+    }
+    public TaskResponse assignTask(Long taskId, Long userId) {
+
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        task.setAssignedTo(user);
+
+        Task updatedTask = taskRepository.save(task);
+
+        return TaskResponse.builder()
+                .id(updatedTask.getId())
+                .title(updatedTask.getTitle())
+                .description(updatedTask.getDescription())
+                .priority(updatedTask.getPriority())
+                .status(updatedTask.getStatus())
+                .dueDate(updatedTask.getDueDate())
+                .createdAt(updatedTask.getCreatedAt())
+                .assignedUserId(user.getId())
+                .assignedUserName(user.getName())
+                .build();
+    }
+    public TaskResponse updateTaskStatus(Long taskId, Status status) {
+
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        task.setStatus(status);
+
+        Task updatedTask = taskRepository.save(task);
+
+        return TaskResponse.builder()
+                .id(updatedTask.getId())
+                .title(updatedTask.getTitle())
+                .description(updatedTask.getDescription())
+                .priority(updatedTask.getPriority())
+                .status(updatedTask.getStatus())
+                .dueDate(updatedTask.getDueDate())
+                .createdAt(updatedTask.getCreatedAt())
+                .assignedUserId(updatedTask.getAssignedTo().getId())
+                .assignedUserName(updatedTask.getAssignedTo().getName())
+                .build();
     }
 }

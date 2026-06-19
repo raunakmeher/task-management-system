@@ -6,6 +6,7 @@ import com.example.taskmanager.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import com.example.taskmanager.enums.Status;
 @RestController
 @RequestMapping("/api/tasks")
 @RequiredArgsConstructor
@@ -28,5 +29,19 @@ public class TaskController {
     @GetMapping("/user/{userId}")
     public List<TaskResponse> getTasksByUser(@PathVariable Long userId) {
         return taskService.getTasksByUser(userId);
+    }
+    @PutMapping("/{taskId}/assign/{userId}")
+    public TaskResponse assignTask(
+            @PathVariable Long taskId,
+            @PathVariable Long userId) {
+
+        return taskService.assignTask(taskId, userId);
+    }
+    @PutMapping("/{taskId}/status")
+    public TaskResponse updateTaskStatus(
+            @PathVariable Long taskId,
+            @RequestParam Status status) {
+
+        return taskService.updateTaskStatus(taskId, status);
     }
 }
