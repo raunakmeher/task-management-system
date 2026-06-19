@@ -2,7 +2,8 @@ package com.example.taskmanager.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import java.util.List;
+import jakarta.persistence.OneToMany;
 @Entity
 @Table(name = "users")
 @Getter
@@ -27,4 +28,6 @@ public class User {
 
     @Column(nullable = false)
     private String role;
+    @OneToMany(mappedBy = "assignedTo")
+    private List<Task> tasks;
 }
