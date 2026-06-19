@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import com.example.taskmanager.enums.Status;
+import com.example.taskmanager.dto.DashboardResponse;
 @RestController
 @RequestMapping("/api/tasks")
 @RequiredArgsConstructor
@@ -43,5 +44,9 @@ public class TaskController {
             @RequestParam Status status) {
 
         return taskService.updateTaskStatus(taskId, status);
+    }
+    @GetMapping("/dashboard")
+    public DashboardResponse getDashboardStats() {
+        return taskService.getDashboardStats();
     }
 }

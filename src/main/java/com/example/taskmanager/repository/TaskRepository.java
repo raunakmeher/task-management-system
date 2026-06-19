@@ -11,4 +11,5 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByStatus(Status status);
 
     List<Task> findByAssignedToId(Long userId);
+    long countByStatus(Status status);
 }

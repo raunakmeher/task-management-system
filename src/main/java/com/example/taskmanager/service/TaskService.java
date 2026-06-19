@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import com.example.taskmanager.enums.Status;
-
+import com.example.taskmanager.dto.DashboardResponse;
 @Service
 @RequiredArgsConstructor
 public class TaskService {
@@ -140,6 +140,31 @@ public class TaskService {
                 .createdAt(updatedTask.getCreatedAt())
                 .assignedUserId(updatedTask.getAssignedTo().getId())
                 .assignedUserName(updatedTask.getAssignedTo().getName())
+                .build();
+    }
+    public DashboardResponse getDashboardStats() {
+
+        long totalTasks = taskRepository.count();
+
+        long pendingTasks =
+                taskRepository.countByStatus(Status.PENDING);
+
+        long inProgressTasks =
+                taskRepository.countByStatus(Status.IN_PROGRESS);
+
+        long completedTasks =
+                taskRepository.countByStatus(Status.COMPLETED);
+
+        double completionPercentage = totalTasks == 0
+                ? 0
+                : ((double) completedTasks / totalTasks) * 100;
+
+        return DashboardResponse.builder()
+                .totalTasks(totalTasks)
+                .pendingTasks(pendingTasks)
+                .inProgressTasks(inProgressTasks)
+                .completedTasks(completedTasks)
+                .completionPercentage(completionPercentage)
                 .build();
     }
 }
