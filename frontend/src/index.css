@@ -1,1 +1,91 @@
 @import "tailwindcss";
+
+:root {
+  --tf-darkest: #291c0e;
+  --tf-secondary: #6e473b;
+  --tf-mid: #a78d78;
+  --tf-light: #beb5a9;
+  --tf-bg: #e1d4c2;
+  --tf-card: #faf7f2;
+  --tf-card-border: #beb5a9;
+  --tf-shadow: 0 4px 24px rgba(41, 28, 14, 0.06);
+  --tf-shadow-sm: 0 2px 12px rgba(41, 28, 14, 0.05);
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background-color: var(--tf-bg);
+  color: var(--tf-darkest);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.tf-card {
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-card-border);
+  border-radius: 16px;
+  box-shadow: var(--tf-shadow-sm);
+}
+
+.tf-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--tf-light);
+  background-color: var(--tf-card);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tf-darkest);
+  outline: none;
+}
+
+.tf-input:focus {
+  border-color: var(--tf-secondary);
+}
+
+.tf-btn-primary {
+  border-radius: 12px;
+  background-color: var(--tf-secondary);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--tf-card);
+  transition: opacity 0.15s;
+}
+
+.tf-btn-primary:hover {
+  opacity: 0.92;
+}
+
+.tf-btn-primary:disabled {
+  opacity: 0.6;
+}
+
+.tf-btn-secondary {
+  border-radius: 12px;
+  border: 1px solid var(--tf-light);
+  background-color: var(--tf-card);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--tf-darkest);
+  transition: background-color 0.15s;
+}
+
+.tf-btn-secondary:hover {
+  background-color: var(--tf-bg);
+}
+
+.tf-progress-track {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--tf-light);
+}
+
+.tf-progress-fill {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--tf-secondary);
+}
