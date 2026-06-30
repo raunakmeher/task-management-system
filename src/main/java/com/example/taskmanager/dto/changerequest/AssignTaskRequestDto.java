@@ -13,8 +13,7 @@ public class AssignTaskRequestDto {
     @NotNull
     private Long taskId;
 
-    @NotNull
-    private Long requestedById;
+
 
     @NotNull
     private Long assigneeId;

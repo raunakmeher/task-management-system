@@ -5,7 +5,9 @@ import com.example.taskmanager.service.ChangeRequestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
+import com.example.taskmanager.dto.changerequest.AssignTaskRequestDto;
+import com.example.taskmanager.dto.changerequest.UpdateStatusRequestDto;
+import com.example.taskmanager.dto.changerequest.RejectRequestDto;
 @RestController
 @RequestMapping("/api/change-requests")
 @RequiredArgsConstructor
@@ -20,12 +22,34 @@ public class ChangeRequestController {
         return changeRequestService.createTaskRequest(request);
 
     }
-    @PutMapping("/{requestId}/approve")
-    public String approveRequest(
-            @PathVariable Long requestId,
-            @RequestParam Long adminId) {
+    @PostMapping("/assign")
+    public String assignTaskRequest(
+            @Valid @RequestBody AssignTaskRequestDto request) {
+        System.out.println("Assign endpoint hit");
+        return changeRequestService.assignTaskRequest(request);
 
-        return changeRequestService.approveCreateTask(requestId, adminId);
+    }
+    @PutMapping("/{requestId}/approve")
+    public String approveRequest(@PathVariable Long requestId) {
+
+        return changeRequestService.approveRequest(requestId);
+
+    }
+    @PostMapping("/status")
+    public String updateStatusRequest(
+            @Valid @RequestBody UpdateStatusRequestDto request){
+
+        return changeRequestService.updateStatusRequest(request);
+
+    }
+    @PutMapping("/{requestId}/reject")
+    public String rejectRequest(
+            @PathVariable Long requestId,
+            @RequestBody RejectRequestDto request) {
+
+        return changeRequestService.rejectRequest(
+                requestId,
+                request.getRemarks());
 
     }
 

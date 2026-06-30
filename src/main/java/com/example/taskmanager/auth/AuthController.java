@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import com.example.taskmanager.auth.dto.LoginRequest;
 import com.example.taskmanager.auth.dto.LoginResponse;
+import com.example.taskmanager.security.SecurityUtil;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -24,5 +25,9 @@ public class AuthController {
 
         return authService.login(request);
 
+    }
+    @GetMapping("/me")
+    public String me() {
+        return SecurityUtil.getLoggedInEmail();
     }
 }

@@ -14,6 +14,10 @@ import com.example.taskmanager.enums.Status;
 import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 import com.example.taskmanager.repository.TaskRepository;
+import com.example.taskmanager.security.SecurityUtil;
+import com.example.taskmanager.dto.changerequest.AssignTaskRequestDto;
+import com.example.taskmanager.entity.Task;
+import com.example.taskmanager.dto.changerequest.UpdateStatusRequestDto;
 @Service
 @RequiredArgsConstructor
 public class ChangeRequestService {
@@ -23,7 +27,9 @@ public class ChangeRequestService {
     private final TaskRepository taskRepository;
     public String createTaskRequest(CreateTaskRequestDto request) {
 
-        User requestedBy = userRepository.findById(request.getRequestedById())
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User requestedBy = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         ChangeRequest changeRequest = ChangeRequest.builder()
@@ -40,9 +46,34 @@ public class ChangeRequestService {
         changeRequestRepository.save(changeRequest);
 
         return "Task request submitted successfully. Waiting for admin approval.";
-
     }
-    public String approveCreateTask(Long requestId, Long adminId) {
+    public String assignTaskRequest(AssignTaskRequestDto request) {
+
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User requestedBy = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        User assignee = userRepository.findById(request.getAssigneeId())
+                .orElseThrow(() -> new RuntimeException("Assignee not found"));
+
+        Task task = taskRepository.findById(request.getTaskId())
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        ChangeRequest changeRequest = ChangeRequest.builder()
+                .requestType(RequestType.ASSIGN_TASK)
+                .task(task)
+                .requestedBy(requestedBy)
+                .requestedAssignee(assignee)
+                .approvalStatus(ApprovalStatus.PENDING)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        changeRequestRepository.save(changeRequest);
+
+        return "Assignment request submitted successfully.";
+    }
+    public String approveRequest(Long requestId) {
 
         ChangeRequest request = changeRequestRepository.findById(requestId)
                 .orElseThrow(() -> new RuntimeException("Request not found"));
@@ -51,8 +82,36 @@ public class ChangeRequestService {
             throw new RuntimeException("Request already processed");
         }
 
-        User admin = userRepository.findById(adminId)
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User admin = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Admin not found"));
+
+        if (!admin.getRole().equalsIgnoreCase("ADMIN")) {
+            throw new RuntimeException("Only admins can approve requests.");
+        }
+
+        switch (request.getRequestType()) {
+
+            case CREATE_TASK -> createTask(request);
+
+            case ASSIGN_TASK -> assignTask(request);
+
+            case UPDATE_STATUS -> updateTaskStatus(request);
+
+            default -> throw new RuntimeException("Unsupported request type");
+
+        }
+
+        request.setApprovalStatus(ApprovalStatus.APPROVED);
+        request.setApprovedBy(admin);
+        request.setApprovedAt(LocalDateTime.now());
+
+        changeRequestRepository.save(request);
+
+        return "Request approved successfully.";
+    }
+    private void createTask(ChangeRequest request) {
 
         Task task = Task.builder()
                 .title(request.getTitle())
@@ -65,13 +124,75 @@ public class ChangeRequestService {
 
         taskRepository.save(task);
 
-        request.setApprovalStatus(ApprovalStatus.APPROVED);
+    }
+    private void assignTask(ChangeRequest request) {
+
+        Task task = request.getTask();
+
+        task.setAssignedTo(request.getRequestedAssignee());
+
+        taskRepository.save(task);
+
+    }
+    private void updateTaskStatus(ChangeRequest request) {
+
+        Task task = request.getTask();
+
+        task.setStatus(request.getRequestedStatus());
+
+        taskRepository.save(task);
+
+    }
+    public String updateStatusRequest(UpdateStatusRequestDto request) {
+
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User requestedBy = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Task task = taskRepository.findById(request.getTaskId())
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        ChangeRequest changeRequest = ChangeRequest.builder()
+                .requestType(RequestType.UPDATE_STATUS)
+                .task(task)
+                .requestedBy(requestedBy)
+                .requestedStatus(request.getStatus())
+                .approvalStatus(ApprovalStatus.PENDING)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        changeRequestRepository.save(changeRequest);
+
+        return "Status update request submitted successfully.";
+
+    }
+    public String rejectRequest(Long requestId, String remarks) {
+
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User admin = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Admin not found"));
+
+        if (!admin.getRole().equalsIgnoreCase("ADMIN")) {
+            throw new RuntimeException("Only admins can reject requests.");
+        }
+
+        ChangeRequest request = changeRequestRepository.findById(requestId)
+                .orElseThrow(() -> new RuntimeException("Request not found"));
+
+        if (request.getApprovalStatus() != ApprovalStatus.PENDING) {
+            throw new RuntimeException("Request already processed.");
+        }
+
+        request.setApprovalStatus(ApprovalStatus.REJECTED);
         request.setApprovedBy(admin);
         request.setApprovedAt(LocalDateTime.now());
+        request.setRemarks(remarks);
 
         changeRequestRepository.save(request);
 
-        return "Request approved successfully.";
+        return "Request rejected successfully.";
 
     }
 

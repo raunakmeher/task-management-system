@@ -14,8 +14,7 @@ public class UpdateStatusRequestDto {
     @NotNull
     private Long taskId;
 
-    @NotNull
-    private Long requestedById;
+
 
     @NotNull
     private Status status;
