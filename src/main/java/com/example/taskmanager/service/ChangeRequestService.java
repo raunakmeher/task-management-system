@@ -1,5 +1,6 @@
 package com.example.taskmanager.service;
 
+import com.example.taskmanager.dto.changerequest.ChangeRequestResponse;
 import com.example.taskmanager.dto.changerequest.CreateTaskRequestDto;
 import com.example.taskmanager.entity.ChangeRequest;
 import com.example.taskmanager.entity.User;
@@ -18,6 +19,7 @@ import com.example.taskmanager.security.SecurityUtil;
 import com.example.taskmanager.dto.changerequest.AssignTaskRequestDto;
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.dto.changerequest.UpdateStatusRequestDto;
+import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ChangeRequestService {
@@ -194,6 +196,46 @@ public class ChangeRequestService {
 
         return "Request rejected successfully.";
 
+    }
+
+    public List<ChangeRequestResponse> getPendingRequests() {
+
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User admin = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!admin.getRole().equalsIgnoreCase("ADMIN")) {
+            throw new RuntimeException("Only admins can view pending requests.");
+        }
+
+        return changeRequestRepository.findByApprovalStatus(ApprovalStatus.PENDING)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    private ChangeRequestResponse mapToResponse(ChangeRequest request) {
+        return ChangeRequestResponse.builder()
+                .id(request.getId())
+                .requestType(request.getRequestType())
+                .approvalStatus(request.getApprovalStatus())
+                .requestedByName(request.getRequestedBy().getName())
+                .requestedByEmail(request.getRequestedBy().getEmail())
+                .taskId(request.getTask() != null ? request.getTask().getId() : null)
+                .taskTitle(request.getTask() != null ? request.getTask().getTitle() : null)
+                .requestedAssigneeName(
+                        request.getRequestedAssignee() != null
+                                ? request.getRequestedAssignee().getName()
+                                : null)
+                .requestedStatus(request.getRequestedStatus())
+                .title(request.getTitle())
+                .description(request.getDescription())
+                .priority(request.getPriority())
+                .dueDate(request.getDueDate())
+                .createdAt(request.getCreatedAt())
+                .remarks(request.getRemarks())
+                .build();
     }
 
 }

@@ -1,9 +1,8 @@
 import { UserPlus } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 
-function TaskTable({ tasks, users, onAssign, onStatusChange }) {
-  const selectClass =
-    "rounded-xl px-2.5 py-1.5 text-xs outline-none";
+function TaskTable({ tasks, users, onAssign, onStatusChange, isAdmin }) {
+  const selectClass = "rounded-xl px-2.5 py-1.5 text-xs outline-none";
   const selectStyle = {
     border: "1px solid #BEB5A9",
     backgroundColor: "#FAF7F2",
@@ -76,7 +75,7 @@ function TaskTable({ tasks, users, onAssign, onStatusChange }) {
                       }}
                     >
                       <option value="" disabled>
-                        Assign
+                        {isAdmin ? "Assign" : "Request Assign"}
                       </option>
                       {users.map((user) => (
                         <option key={user.id} value={user.id}>
@@ -84,17 +83,17 @@ function TaskTable({ tasks, users, onAssign, onStatusChange }) {
                         </option>
                       ))}
                     </select>
-                    <button
-                      type="button"
+                    <div
                       className="rounded-xl p-2"
                       style={{
                         border: "1px solid #BEB5A9",
                         backgroundColor: "#E1D4C2",
                         color: "#6E473B",
                       }}
+                      title={isAdmin ? "Assign user" : "Request assignment"}
                     >
                       <UserPlus size={16} />
-                    </button>
+                    </div>
                   </div>
                 </td>
               </tr>

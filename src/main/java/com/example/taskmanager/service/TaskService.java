@@ -1,16 +1,18 @@
 package com.example.taskmanager.service;
 
+import com.example.taskmanager.dto.DashboardResponse;
 import com.example.taskmanager.dto.TaskRequest;
 import com.example.taskmanager.dto.TaskResponse;
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.entity.User;
+import com.example.taskmanager.enums.Status;
 import com.example.taskmanager.repository.TaskRepository;
 import com.example.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
-import com.example.taskmanager.enums.Status;
-import com.example.taskmanager.dto.DashboardResponse;
+
 @Service
 @RequiredArgsConstructor
 public class TaskService {
@@ -32,71 +34,33 @@ public class TaskService {
                 .assignedTo(assignedUser)
                 .build();
 
-        Task savedTask = taskRepository.save(task);
-
-        return TaskResponse.builder()
-                .id(savedTask.getId())
-                .title(savedTask.getTitle())
-                .description(savedTask.getDescription())
-                .priority(savedTask.getPriority())
-                .status(savedTask.getStatus())
-                .dueDate(savedTask.getDueDate())
-                .createdAt(savedTask.getCreatedAt())
-                .assignedUserId(assignedUser.getId())
-                .assignedUserName(assignedUser.getName())
-                .build();
+        return mapToResponse(taskRepository.save(task));
     }
+
     public List<TaskResponse> getAllTasks() {
 
         return taskRepository.findAll()
                 .stream()
-                .map(task -> TaskResponse.builder()
-                        .id(task.getId())
-                        .title(task.getTitle())
-                        .description(task.getDescription())
-                        .priority(task.getPriority())
-                        .status(task.getStatus())
-                        .dueDate(task.getDueDate())
-                        .createdAt(task.getCreatedAt())
-                        .assignedUserId(task.getAssignedTo().getId())
-                        .assignedUserName(task.getAssignedTo().getName())
-                        .build())
+                .map(this::mapToResponse)
                 .toList();
     }
+
     public TaskResponse getTaskById(Long id) {
 
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Task not found"));
 
-        return TaskResponse.builder()
-                .id(task.getId())
-                .title(task.getTitle())
-                .description(task.getDescription())
-                .priority(task.getPriority())
-                .status(task.getStatus())
-                .dueDate(task.getDueDate())
-                .createdAt(task.getCreatedAt())
-                .assignedUserId(task.getAssignedTo().getId())
-                .assignedUserName(task.getAssignedTo().getName())
-                .build();
+        return mapToResponse(task);
     }
+
     public List<TaskResponse> getTasksByUser(Long userId) {
 
         return taskRepository.findByAssignedToId(userId)
                 .stream()
-                .map(task -> TaskResponse.builder()
-                        .id(task.getId())
-                        .title(task.getTitle())
-                        .description(task.getDescription())
-                        .priority(task.getPriority())
-                        .status(task.getStatus())
-                        .dueDate(task.getDueDate())
-                        .createdAt(task.getCreatedAt())
-                        .assignedUserId(task.getAssignedTo().getId())
-                        .assignedUserName(task.getAssignedTo().getName())
-                        .build())
+                .map(this::mapToResponse)
                 .toList();
     }
+
     public TaskResponse assignTask(Long taskId, Long userId) {
 
         Task task = taskRepository.findById(taskId)
@@ -107,20 +71,9 @@ public class TaskService {
 
         task.setAssignedTo(user);
 
-        Task updatedTask = taskRepository.save(task);
-
-        return TaskResponse.builder()
-                .id(updatedTask.getId())
-                .title(updatedTask.getTitle())
-                .description(updatedTask.getDescription())
-                .priority(updatedTask.getPriority())
-                .status(updatedTask.getStatus())
-                .dueDate(updatedTask.getDueDate())
-                .createdAt(updatedTask.getCreatedAt())
-                .assignedUserId(user.getId())
-                .assignedUserName(user.getName())
-                .build();
+        return mapToResponse(taskRepository.save(task));
     }
+
     public TaskResponse updateTaskStatus(Long taskId, Status status) {
 
         Task task = taskRepository.findById(taskId)
@@ -128,32 +81,18 @@ public class TaskService {
 
         task.setStatus(status);
 
-        Task updatedTask = taskRepository.save(task);
-
-        return TaskResponse.builder()
-                .id(updatedTask.getId())
-                .title(updatedTask.getTitle())
-                .description(updatedTask.getDescription())
-                .priority(updatedTask.getPriority())
-                .status(updatedTask.getStatus())
-                .dueDate(updatedTask.getDueDate())
-                .createdAt(updatedTask.getCreatedAt())
-                .assignedUserId(updatedTask.getAssignedTo().getId())
-                .assignedUserName(updatedTask.getAssignedTo().getName())
-                .build();
+        return mapToResponse(taskRepository.save(task));
     }
+
     public DashboardResponse getDashboardStats() {
 
         long totalTasks = taskRepository.count();
 
-        long pendingTasks =
-                taskRepository.countByStatus(Status.PENDING);
+        long pendingTasks = taskRepository.countByStatus(Status.PENDING);
 
-        long inProgressTasks =
-                taskRepository.countByStatus(Status.IN_PROGRESS);
+        long inProgressTasks = taskRepository.countByStatus(Status.IN_PROGRESS);
 
-        long completedTasks =
-                taskRepository.countByStatus(Status.COMPLETED);
+        long completedTasks = taskRepository.countByStatus(Status.COMPLETED);
 
         double completionPercentage = totalTasks == 0
                 ? 0
@@ -165,6 +104,29 @@ public class TaskService {
                 .inProgressTasks(inProgressTasks)
                 .completedTasks(completedTasks)
                 .completionPercentage(completionPercentage)
+                .build();
+    }
+
+    private TaskResponse mapToResponse(Task task) {
+
+        return TaskResponse.builder()
+                .id(task.getId())
+                .title(task.getTitle())
+                .description(task.getDescription())
+                .priority(task.getPriority())
+                .status(task.getStatus())
+                .dueDate(task.getDueDate())
+                .createdAt(task.getCreatedAt())
+                .assignedUserId(
+                        task.getAssignedTo() != null
+                                ? task.getAssignedTo().getId()
+                                : null
+                )
+                .assignedUserName(
+                        task.getAssignedTo() != null
+                                ? task.getAssignedTo().getName()
+                                : null
+                )
                 .build();
     }
 }

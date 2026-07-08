@@ -4,20 +4,28 @@ import MainLayout from "../layouts/MainLayout";
 import PageHeader from "../components/PageHeader";
 import TaskTable from "../components/TaskTable";
 import TaskModal from "../components/TaskModal";
+import { useAuth } from "../context/AuthContext";
 import {
   assignTask,
   createTask,
   getTasks,
   updateTaskStatus,
 } from "../services/taskService";
+import {
+  assignTaskRequest,
+  createTaskRequest,
+  updateStatusRequest,
+} from "../services/changeRequestService";
 import { getUsers } from "../services/userService";
 
 function Tasks() {
+  const { isAdmin } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -53,32 +61,55 @@ function Tasks() {
   const handleCreateTask = async (payload) => {
     setSaving(true);
     setError("");
+    setSuccess("");
     try {
-      await createTask(payload);
+      if (isAdmin) {
+        await createTask(payload);
+        setSuccess("Task created successfully.");
+      } else {
+        const message = await createTaskRequest(payload);
+        setSuccess(message);
+      }
       setIsTaskModalOpen(false);
       await loadData();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to create task.");
+      setError(err.response?.data?.message || "Failed to submit task request.");
     } finally {
       setSaving(false);
     }
   };
 
   const handleAssignTask = async (taskId, userId) => {
+    setError("");
+    setSuccess("");
     try {
-      await assignTask(taskId, userId);
+      if (isAdmin) {
+        await assignTask(taskId, userId);
+        setSuccess("Task assigned successfully.");
+      } else {
+        const message = await assignTaskRequest({ taskId, assigneeId: userId });
+        setSuccess(message);
+      }
       await loadData();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to assign task.");
+      setError(err.response?.data?.message || "Failed to submit assignment request.");
     }
   };
 
   const handleStatusChange = async (taskId, status) => {
+    setError("");
+    setSuccess("");
     try {
-      await updateTaskStatus(taskId, status);
+      if (isAdmin) {
+        await updateTaskStatus(taskId, status);
+        setSuccess("Task status updated.");
+      } else {
+        const message = await updateStatusRequest({ taskId, status });
+        setSuccess(message);
+      }
       await loadData();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to update task status.");
+      setError(err.response?.data?.message || "Failed to submit status request.");
     }
   };
 
@@ -96,10 +127,16 @@ function Tasks() {
               onClick={() => setIsTaskModalOpen(true)}
             >
               <Plus size={16} />
-              Add Task
+              {isAdmin ? "Add Task" : "Request Task"}
             </button>
           }
         />
+
+        {!isAdmin ? (
+          <div className="tf-card p-4 text-sm" style={{ color: "#6E473B" }}>
+            Changes you make here are submitted as requests and require admin approval.
+          </div>
+        ) : null}
 
         <div className="tf-card flex flex-col gap-3 p-4 md:flex-row md:items-center">
           <div className="relative w-full md:max-w-sm">
@@ -142,6 +179,11 @@ function Tasks() {
             {error}
           </div>
         ) : null}
+        {success ? (
+          <div className="tf-card p-4 text-sm" style={{ color: "#291C0E" }}>
+            {success}
+          </div>
+        ) : null}
 
         {loading ? (
           <p className="text-sm" style={{ color: "#6E473B" }}>
@@ -153,6 +195,7 @@ function Tasks() {
             users={users}
             onAssign={handleAssignTask}
             onStatusChange={handleStatusChange}
+            isAdmin={isAdmin}
           />
         )}
       </div>
@@ -161,6 +204,7 @@ function Tasks() {
         isOpen={isTaskModalOpen}
         users={users}
         loading={saving}
+        isAdmin={isAdmin}
         onClose={() => setIsTaskModalOpen(false)}
         onSave={handleCreateTask}
       />

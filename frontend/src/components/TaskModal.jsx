@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const initialState = {
+const adminInitialState = {
   title: "",
   description: "",
   priority: "MEDIUM",
@@ -9,14 +9,21 @@ const initialState = {
   assignedUserId: "",
 };
 
-function TaskModal({ isOpen, onClose, onSave, users, loading }) {
-  const [formData, setFormData] = useState(initialState);
+const userInitialState = {
+  title: "",
+  description: "",
+  priority: "MEDIUM",
+  dueDate: "",
+};
+
+function TaskModal({ isOpen, onClose, onSave, users, loading, isAdmin }) {
+  const [formData, setFormData] = useState(isAdmin ? adminInitialState : userInitialState);
 
   useEffect(() => {
     if (!isOpen) {
-      setFormData(initialState);
+      setFormData(isAdmin ? adminInitialState : userInitialState);
     }
-  }, [isOpen]);
+  }, [isOpen, isAdmin]);
 
   if (!isOpen) {
     return null;
@@ -24,9 +31,18 @@ function TaskModal({ isOpen, onClose, onSave, users, loading }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isAdmin) {
+      onSave({
+        ...formData,
+        assignedUserId: Number(formData.assignedUserId),
+      });
+      return;
+    }
     onSave({
-      ...formData,
-      assignedUserId: Number(formData.assignedUserId),
+      title: formData.title,
+      description: formData.description,
+      priority: formData.priority,
+      dueDate: formData.dueDate,
     });
   };
 
@@ -34,8 +50,13 @@ function TaskModal({ isOpen, onClose, onSave, users, loading }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: "rgba(41,28,14,0.45)" }}>
       <div className="tf-card w-full max-w-xl p-6">
         <h2 className="text-lg font-semibold" style={{ color: "#291C0E" }}>
-          Create Task
+          {isAdmin ? "Create Task" : "Request New Task"}
         </h2>
+        {!isAdmin ? (
+          <p className="mt-2 text-sm" style={{ color: "#6E473B" }}>
+            This will be submitted for admin approval.
+          </p>
+        ) : null}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <input
             className="tf-input"
@@ -54,7 +75,7 @@ function TaskModal({ isOpen, onClose, onSave, users, loading }) {
             }
             required
           />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={`grid gap-4 ${isAdmin ? "md:grid-cols-2" : ""}`}>
             <select
               className="tf-input"
               value={formData.priority}
@@ -66,19 +87,21 @@ function TaskModal({ isOpen, onClose, onSave, users, loading }) {
               <option value="MEDIUM">MEDIUM</option>
               <option value="HIGH">HIGH</option>
             </select>
-            <select
-              className="tf-input"
-              value={formData.status}
-              onChange={(event) =>
-                setFormData((prev) => ({ ...prev, status: event.target.value }))
-              }
-            >
-              <option value="PENDING">PENDING</option>
-              <option value="IN_PROGRESS">IN_PROGRESS</option>
-              <option value="COMPLETED">COMPLETED</option>
-            </select>
+            {isAdmin ? (
+              <select
+                className="tf-input"
+                value={formData.status}
+                onChange={(event) =>
+                  setFormData((prev) => ({ ...prev, status: event.target.value }))
+                }
+              >
+                <option value="PENDING">PENDING</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="COMPLETED">COMPLETED</option>
+              </select>
+            ) : null}
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={`grid gap-4 ${isAdmin ? "md:grid-cols-2" : ""}`}>
             <input
               type="date"
               className="tf-input"
@@ -88,28 +111,30 @@ function TaskModal({ isOpen, onClose, onSave, users, loading }) {
               }
               required
             />
-            <select
-              className="tf-input"
-              value={formData.assignedUserId}
-              onChange={(event) =>
-                setFormData((prev) => ({ ...prev, assignedUserId: event.target.value }))
-              }
-              required
-            >
-              <option value="">Select assignee</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-            </select>
+            {isAdmin ? (
+              <select
+                className="tf-input"
+                value={formData.assignedUserId}
+                onChange={(event) =>
+                  setFormData((prev) => ({ ...prev, assignedUserId: event.target.value }))
+                }
+                required
+              >
+                <option value="">Select assignee</option>
+                {users.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.name}
+                  </option>
+                ))}
+              </select>
+            ) : null}
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="tf-btn-secondary">
               Cancel
             </button>
             <button type="submit" disabled={loading} className="tf-btn-primary">
-              {loading ? "Saving..." : "Create"}
+              {loading ? "Submitting..." : isAdmin ? "Create" : "Submit Request"}
             </button>
           </div>
         </form>

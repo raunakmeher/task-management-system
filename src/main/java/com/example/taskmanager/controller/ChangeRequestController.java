@@ -1,5 +1,6 @@
 package com.example.taskmanager.controller;
 
+import com.example.taskmanager.dto.changerequest.ChangeRequestResponse;
 import com.example.taskmanager.dto.changerequest.CreateTaskRequestDto;
 import com.example.taskmanager.service.ChangeRequestService;
 import jakarta.validation.Valid;
@@ -8,12 +9,18 @@ import org.springframework.web.bind.annotation.*;
 import com.example.taskmanager.dto.changerequest.AssignTaskRequestDto;
 import com.example.taskmanager.dto.changerequest.UpdateStatusRequestDto;
 import com.example.taskmanager.dto.changerequest.RejectRequestDto;
+import java.util.List;
 @RestController
 @RequestMapping("/api/change-requests")
 @RequiredArgsConstructor
 public class ChangeRequestController {
 
     private final ChangeRequestService changeRequestService;
+
+    @GetMapping("/pending")
+    public List<ChangeRequestResponse> getPendingRequests() {
+        return changeRequestService.getPendingRequests();
+    }
 
     @PostMapping("/task")
     public String createTaskRequest(

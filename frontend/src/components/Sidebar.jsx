@@ -1,14 +1,17 @@
 import {
   BarChart3,
   CheckSquare,
+  ClipboardList,
   LayoutDashboard,
+  LogOut,
   Menu,
   Users,
   X,
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-const navItems = [
+const baseNavItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
   { name: "Users", path: "/users", icon: Users },
   { name: "Tasks", path: "/tasks", icon: CheckSquare },
@@ -42,6 +45,19 @@ function NavItem({ item, onNavigate }) {
 }
 
 function SidebarContent({ onNavigate }) {
+  const { name, role, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const navItems = isAdmin
+    ? [...baseNavItems, { name: "Requests", path: "/requests", icon: ClipboardList }]
+    : baseNavItems;
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+    onNavigate?.();
+  };
+
   return (
     <>
       <div className="px-6 pt-8 pb-6">
@@ -63,11 +79,37 @@ function SidebarContent({ onNavigate }) {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1 px-4 pt-2">
+      <div className="px-6 pb-4">
+        <div
+          className="rounded-2xl p-3"
+          style={{ backgroundColor: "#E1D4C2", border: "1px solid #BEB5A9" }}
+        >
+          <p className="truncate text-sm font-semibold" style={{ color: "#291C0E" }}>
+            {name || "User"}
+          </p>
+          <p className="truncate text-xs uppercase tracking-wide" style={{ color: "#6E473B" }}>
+            {role || "USER"}
+          </p>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-4">
         {navItems.map((item) => (
           <NavItem key={item.path} item={item} onNavigate={onNavigate} />
         ))}
       </nav>
+
+      <div className="px-4 pb-6">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:opacity-90"
+          style={{ color: "#291C0E", border: "1px solid #BEB5A9" }}
+        >
+          <LogOut size={18} />
+          Logout
+        </button>
+      </div>
     </>
   );
 }
