@@ -15,6 +15,11 @@ export const updateStatusRequest = async (payload) => {
   return response.data;
 };
 
+export const getMyRequests = async () => {
+  const response = await api.get("/change-requests/my");
+  return response.data;
+};
+
 export const getPendingRequests = async () => {
   const response = await api.get("/change-requests/pending");
   return response.data;

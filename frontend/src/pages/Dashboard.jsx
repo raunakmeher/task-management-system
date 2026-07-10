@@ -1,14 +1,47 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, CircleDashed, Clock3, ListTodo } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { CheckCircle2, CircleDashed, Clock3, ListTodo, XCircle } from "lucide-react";
 import MainLayout from "../layouts/MainLayout";
 import PageHeader from "../components/PageHeader";
 import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
+import { useAuth } from "../context/AuthContext";
+import { getMyRequests } from "../services/changeRequestService";
 import { getDashboardStats, getTasks } from "../services/taskService";
 
+function RequestSummaryCard({ title, value, icon: Icon, onClick, accent }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="tf-card w-full p-5 text-left transition hover:opacity-90"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.12em]" style={{ color: "#A78D78" }}>
+            {title}
+          </p>
+          <p className="mt-2 text-3xl font-semibold" style={{ color: "#291C0E" }}>
+            {value}
+          </p>
+        </div>
+        <div
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+          style={{ backgroundColor: accent, color: "#291C0E", border: "1px solid #BEB5A9" }}
+        >
+          <Icon size={20} strokeWidth={2} />
+        </div>
+      </div>
+    </button>
+  );
+}
+
 function Dashboard() {
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [stats, setStats] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [myRequests, setMyRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -17,12 +50,16 @@ function Dashboard() {
       setLoading(true);
       setError("");
       try {
-        const [statsResponse, tasksResponse] = await Promise.all([
-          getDashboardStats(),
-          getTasks(),
-        ]);
-        setStats(statsResponse);
-        setTasks(tasksResponse || []);
+        const requests = [getDashboardStats(), getTasks()];
+        if (!isAdmin) {
+          requests.push(getMyRequests());
+        }
+        const responses = await Promise.all(requests);
+        setStats(responses[0]);
+        setTasks(responses[1] || []);
+        if (!isAdmin) {
+          setMyRequests(responses[2] || []);
+        }
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load dashboard.");
       } finally {
@@ -31,9 +68,17 @@ function Dashboard() {
     };
 
     loadData();
-  }, []);
+  }, [isAdmin]);
 
   const recentTasks = useMemo(() => tasks.slice(0, 6), [tasks]);
+
+  const requestSummary = useMemo(() => {
+    return {
+      pending: myRequests.filter((request) => request.approvalStatus === "PENDING").length,
+      approved: myRequests.filter((request) => request.approvalStatus === "APPROVED").length,
+      rejected: myRequests.filter((request) => request.approvalStatus === "REJECTED").length,
+    };
+  }, [myRequests]);
 
   return (
     <MainLayout>
@@ -62,6 +107,37 @@ function Dashboard() {
               <StatCard title="In Progress" value={stats?.inProgressTasks ?? 0} icon={CircleDashed} />
               <StatCard title="Completed" value={stats?.completedTasks ?? 0} icon={CheckCircle2} />
             </div>
+
+            {!isAdmin ? (
+              <div className="space-y-4">
+                <h2 className="font-medium" style={{ color: "#291C0E" }}>
+                  Requests Summary
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <RequestSummaryCard
+                    title="Pending Requests"
+                    value={requestSummary.pending}
+                    icon={Clock3}
+                    accent="#D4B896"
+                    onClick={() => navigate("/my-requests", { state: { statusFilter: "PENDING" } })}
+                  />
+                  <RequestSummaryCard
+                    title="Approved Requests"
+                    value={requestSummary.approved}
+                    icon={CheckCircle2}
+                    accent="#9BA888"
+                    onClick={() => navigate("/my-requests", { state: { statusFilter: "APPROVED" } })}
+                  />
+                  <RequestSummaryCard
+                    title="Rejected Requests"
+                    value={requestSummary.rejected}
+                    icon={XCircle}
+                    accent="#C9A89A"
+                    onClick={() => navigate("/my-requests", { state: { statusFilter: "REJECTED" } })}
+                  />
+                </div>
+              </div>
+            ) : null}
 
             <div className="tf-card p-6">
               <div className="mb-4 flex items-center justify-between">

@@ -2,6 +2,7 @@ import {
   BarChart3,
   CheckSquare,
   ClipboardList,
+  FileClock,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -49,8 +50,8 @@ function SidebarContent({ onNavigate }) {
   const navigate = useNavigate();
 
   const navItems = isAdmin
-    ? [...baseNavItems, { name: "Requests", path: "/requests", icon: ClipboardList }]
-    : baseNavItems;
+    ? [...baseNavItems, { name: "Approvals", path: "/requests", icon: ClipboardList }]
+    : [...baseNavItems, { name: "My Requests", path: "/my-requests", icon: FileClock }];
 
   const handleLogout = () => {
     logout();

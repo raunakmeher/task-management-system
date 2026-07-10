@@ -22,6 +22,11 @@ public class ChangeRequestController {
         return changeRequestService.getPendingRequests();
     }
 
+    @GetMapping("/my")
+    public List<ChangeRequestResponse> getMyRequests() {
+        return changeRequestService.getMyRequests();
+    }
+
     @PostMapping("/task")
     public String createTaskRequest(
             @Valid @RequestBody CreateTaskRequestDto request) {

@@ -23,12 +23,20 @@ public class ChangeRequestResponse {
     private String requestedByEmail;
     private Long taskId;
     private String taskTitle;
+    private String taskDescription;
+    private Priority taskPriority;
+    private Status taskStatus;
+    private LocalDate taskDueDate;
+    private String currentAssigneeName;
     private String requestedAssigneeName;
     private Status requestedStatus;
+    private Status previousStatus;
     private String title;
     private String description;
     private Priority priority;
     private LocalDate dueDate;
     private LocalDateTime createdAt;
     private String remarks;
+    private String approvedByName;
+    private LocalDateTime approvedAt;
 }

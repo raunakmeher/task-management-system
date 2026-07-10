@@ -6,6 +6,7 @@ import Users from "../pages/Users";
 import Tasks from "../pages/Tasks";
 import Analytics from "../pages/Analytics";
 import Requests from "../pages/Requests";
+import MyRequests from "../pages/MyRequests";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 
@@ -66,6 +67,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Analytics />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-requests"
+          element={
+            <ProtectedRoute>
+              <MyRequests />
             </ProtectedRoute>
           }
         />

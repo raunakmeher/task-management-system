@@ -19,6 +19,7 @@ import com.example.taskmanager.security.SecurityUtil;
 import com.example.taskmanager.dto.changerequest.AssignTaskRequestDto;
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.dto.changerequest.UpdateStatusRequestDto;
+import java.util.Comparator;
 import java.util.List;
 @Service
 @RequiredArgsConstructor
@@ -67,6 +68,7 @@ public class ChangeRequestService {
                 .task(task)
                 .requestedBy(requestedBy)
                 .requestedAssignee(assignee)
+                .previousAssignee(task.getAssignedTo())
                 .approvalStatus(ApprovalStatus.PENDING)
                 .createdAt(LocalDateTime.now())
                 .build();
@@ -160,6 +162,7 @@ public class ChangeRequestService {
                 .task(task)
                 .requestedBy(requestedBy)
                 .requestedStatus(request.getStatus())
+                .previousStatus(task.getStatus())
                 .approvalStatus(ApprovalStatus.PENDING)
                 .createdAt(LocalDateTime.now())
                 .build();
@@ -211,30 +214,61 @@ public class ChangeRequestService {
 
         return changeRequestRepository.findByApprovalStatus(ApprovalStatus.PENDING)
                 .stream()
+                .sorted(Comparator.comparing(ChangeRequest::getCreatedAt).reversed())
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public List<ChangeRequestResponse> getMyRequests() {
+
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return changeRequestRepository.findByRequestedById(user.getId())
+                .stream()
+                .sorted(Comparator.comparing(ChangeRequest::getCreatedAt).reversed())
                 .map(this::mapToResponse)
                 .toList();
     }
 
     private ChangeRequestResponse mapToResponse(ChangeRequest request) {
+        Task task = request.getTask();
+        String currentAssigneeName = null;
+        if (request.getPreviousAssignee() != null) {
+            currentAssigneeName = request.getPreviousAssignee().getName();
+        } else if (task != null && task.getAssignedTo() != null) {
+            currentAssigneeName = task.getAssignedTo().getName();
+        }
+
         return ChangeRequestResponse.builder()
                 .id(request.getId())
                 .requestType(request.getRequestType())
                 .approvalStatus(request.getApprovalStatus())
                 .requestedByName(request.getRequestedBy().getName())
                 .requestedByEmail(request.getRequestedBy().getEmail())
-                .taskId(request.getTask() != null ? request.getTask().getId() : null)
-                .taskTitle(request.getTask() != null ? request.getTask().getTitle() : null)
+                .taskId(task != null ? task.getId() : null)
+                .taskTitle(task != null ? task.getTitle() : null)
+                .taskDescription(task != null ? task.getDescription() : null)
+                .taskPriority(task != null ? task.getPriority() : null)
+                .taskStatus(task != null ? task.getStatus() : null)
+                .taskDueDate(task != null ? task.getDueDate() : null)
+                .currentAssigneeName(currentAssigneeName)
                 .requestedAssigneeName(
                         request.getRequestedAssignee() != null
                                 ? request.getRequestedAssignee().getName()
                                 : null)
                 .requestedStatus(request.getRequestedStatus())
+                .previousStatus(request.getPreviousStatus())
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .priority(request.getPriority())
                 .dueDate(request.getDueDate())
                 .createdAt(request.getCreatedAt())
                 .remarks(request.getRemarks())
+                .approvedByName(request.getApprovedBy() != null ? request.getApprovedBy().getName() : null)
+                .approvedAt(request.getApprovedAt())
                 .build();
     }
 

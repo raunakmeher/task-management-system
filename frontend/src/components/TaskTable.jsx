@@ -1,4 +1,5 @@
 import { UserPlus } from "lucide-react";
+import PriorityBadge from "./PriorityBadge";
 import StatusBadge from "./StatusBadge";
 
 function TaskTable({ tasks, users, onAssign, onStatusChange, isAdmin }) {
@@ -39,8 +40,8 @@ function TaskTable({ tasks, users, onAssign, onStatusChange, isAdmin }) {
                 <td className="px-5 py-4 font-medium" style={{ color: "#291C0E" }}>
                   {task.title}
                 </td>
-                <td className="px-5 py-4" style={{ color: "#6E473B" }}>
-                  {task.priority}
+                <td className="px-5 py-4">
+                  <PriorityBadge priority={task.priority} />
                 </td>
                 <td className="px-5 py-4">
                   <StatusBadge status={task.status} />

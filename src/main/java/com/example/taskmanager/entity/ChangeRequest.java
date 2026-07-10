@@ -50,6 +50,13 @@ public class ChangeRequest {
     @Enumerated(EnumType.STRING)
     private Status requestedStatus;
 
+    @Enumerated(EnumType.STRING)
+    private Status previousStatus;
+
+    @ManyToOne
+    @JoinColumn(name = "previous_assignee")
+    private User previousAssignee;
+
     private LocalDate dueDate;
 
     @Enumerated(EnumType.STRING)

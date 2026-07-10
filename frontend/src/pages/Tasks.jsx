@@ -5,6 +5,7 @@ import PageHeader from "../components/PageHeader";
 import TaskTable from "../components/TaskTable";
 import TaskModal from "../components/TaskModal";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import {
   assignTask,
   createTask,
@@ -20,12 +21,12 @@ import { getUsers } from "../services/userService";
 
 function Tasks() {
   const { isAdmin } = useAuth();
+  const { showToast } = useToast();
   const [tasks, setTasks] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -61,14 +62,13 @@ function Tasks() {
   const handleCreateTask = async (payload) => {
     setSaving(true);
     setError("");
-    setSuccess("");
     try {
       if (isAdmin) {
         await createTask(payload);
-        setSuccess("Task created successfully.");
+        showToast("Task created successfully.");
       } else {
-        const message = await createTaskRequest(payload);
-        setSuccess(message);
+        await createTaskRequest(payload);
+        showToast("Request submitted successfully.");
       }
       setIsTaskModalOpen(false);
       await loadData();
@@ -81,14 +81,13 @@ function Tasks() {
 
   const handleAssignTask = async (taskId, userId) => {
     setError("");
-    setSuccess("");
     try {
       if (isAdmin) {
         await assignTask(taskId, userId);
-        setSuccess("Task assigned successfully.");
+        showToast("Task assigned successfully.");
       } else {
-        const message = await assignTaskRequest({ taskId, assigneeId: userId });
-        setSuccess(message);
+        await assignTaskRequest({ taskId, assigneeId: userId });
+        showToast("Request submitted successfully.");
       }
       await loadData();
     } catch (err) {
@@ -98,14 +97,13 @@ function Tasks() {
 
   const handleStatusChange = async (taskId, status) => {
     setError("");
-    setSuccess("");
     try {
       if (isAdmin) {
         await updateTaskStatus(taskId, status);
-        setSuccess("Task status updated.");
+        showToast("Task status updated.");
       } else {
-        const message = await updateStatusRequest({ taskId, status });
-        setSuccess(message);
+        await updateStatusRequest({ taskId, status });
+        showToast("Request submitted successfully.");
       }
       await loadData();
     } catch (err) {
@@ -177,11 +175,6 @@ function Tasks() {
         {error ? (
           <div className="tf-card p-4 text-sm" style={{ color: "#6E473B" }}>
             {error}
-          </div>
-        ) : null}
-        {success ? (
-          <div className="tf-card p-4 text-sm" style={{ color: "#291C0E" }}>
-            {success}
           </div>
         ) : null}
 
