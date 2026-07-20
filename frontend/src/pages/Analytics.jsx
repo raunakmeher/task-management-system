@@ -86,7 +86,7 @@ function Analytics() {
               </h2>
               <div className="mt-4 flex items-end justify-between">
                 <span className="text-4xl font-semibold" style={{ color: "#291C0E" }}>
-                  {stats?.completionPercentage ?? 0}%
+                  {(Math.round((stats?.completionPercentage ?? 0) * 100) / 100).toFixed(2)}%
                 </span>
                 <span className="text-sm" style={{ color: "#A78D78" }}>
                   Overall progress
