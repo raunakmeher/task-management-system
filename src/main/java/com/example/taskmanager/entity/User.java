@@ -28,6 +28,7 @@ public class User {
 
     @Column(nullable = false)
     private String role;
+
     @OneToMany(mappedBy = "assignedTo")
     private List<Task> tasks;
 }

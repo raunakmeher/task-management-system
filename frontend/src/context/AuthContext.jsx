@@ -1,5 +1,8 @@
 import { createContext, useContext, useMemo, useState } from "react";
-
+import {
+  startInactivityTimer,
+  stopInactivityTimer,
+} from "../utils/sessionManager";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -11,15 +14,21 @@ export function AuthProvider({ children }) {
     localStorage.setItem("token", authData.token);
     localStorage.setItem("role", authData.role);
     localStorage.setItem("name", authData.name);
+
     setToken(authData.token);
     setRole(authData.role);
     setName(authData.name);
+
+    startInactivityTimer();
   };
 
   const logout = () => {
+    stopInactivityTimer();
+
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("name");
+
     setToken(null);
     setRole(null);
     setName(null);
