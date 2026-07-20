@@ -1,0 +1,66 @@
+package com.example.taskmanager.service;
+
+import com.example.taskmanager.dto.AddCommentRequest;
+import com.example.taskmanager.dto.CommentResponse;
+import com.example.taskmanager.entity.Task;
+import com.example.taskmanager.entity.TaskComment;
+import com.example.taskmanager.entity.User;
+import com.example.taskmanager.repository.TaskCommentRepository;
+import com.example.taskmanager.repository.TaskRepository;
+import com.example.taskmanager.repository.UserRepository;
+import com.example.taskmanager.security.SecurityUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class TaskCommentService {
+
+    private final TaskCommentRepository taskCommentRepository;
+    private final TaskRepository taskRepository;
+    private final UserRepository userRepository;
+
+    public CommentResponse addComment(AddCommentRequest request) {
+
+        Task task = taskRepository.findById(request.getTaskId())
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        String email = SecurityUtil.getLoggedInEmail();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        TaskComment comment = TaskComment.builder()
+                .comment(request.getComment())
+                .task(task)
+                .user(user)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        TaskComment saved = taskCommentRepository.save(comment);
+
+        return mapToResponse(saved);
+    }
+
+    public List<CommentResponse> getComments(Long taskId) {
+
+        return taskCommentRepository
+                .findByTaskIdOrderByCreatedAtAsc(taskId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    private CommentResponse mapToResponse(TaskComment comment) {
+
+        return CommentResponse.builder()
+                .id(comment.getId())
+                .comment(comment.getComment())
+                .userName(comment.getUser().getName())
+                .createdAt(comment.getCreatedAt())
+                .build();
+    }
+}

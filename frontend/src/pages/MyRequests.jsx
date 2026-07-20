@@ -78,7 +78,7 @@ function MyRequests() {
               style={{ color: "#A78D78" }}
             />
             <input
-              className="tf-input pl-9"
+              className="tf-input pl-11"
               placeholder="Search by task title"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}

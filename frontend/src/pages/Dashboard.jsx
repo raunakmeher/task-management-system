@@ -145,7 +145,7 @@ function Dashboard() {
                   Completion Rate
                 </h2>
                 <span className="text-sm font-semibold" style={{ color: "#6E473B" }}>
-                  {stats?.completionPercentage ?? 0}%
+                  {(Math.round((stats?.completionPercentage ?? 0) * 100) / 100).toFixed(2)}%
                 </span>
               </div>
               <div className="tf-progress-track">

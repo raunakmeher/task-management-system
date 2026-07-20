@@ -1,8 +1,15 @@
-import { UserPlus } from "lucide-react";
+import { MessageSquare, UserPlus } from "lucide-react";
 import PriorityBadge from "./PriorityBadge";
 import StatusBadge from "./StatusBadge";
 
-function TaskTable({ tasks, users, onAssign, onStatusChange, isAdmin }) {
+function TaskTable({
+  tasks,
+  users,
+  onAssign,
+  onStatusChange,
+  isAdmin,
+  onViewComments,
+}) {
   const selectClass = "rounded-xl px-2.5 py-1.5 text-xs outline-none";
   const selectStyle = {
     border: "1px solid #BEB5A9",
@@ -54,6 +61,17 @@ function TaskTable({ tasks, users, onAssign, onStatusChange, isAdmin }) {
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      className="rounded-xl px-2.5 py-1.5 text-xs"
+                      style={selectStyle}
+                      onClick={() => onViewComments(task)}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        <MessageSquare size={14} />
+                        Comments
+                      </span>
+                    </button>
                     <select
                       className={selectClass}
                       style={selectStyle}

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import MainLayout from "../layouts/MainLayout";
 import PageHeader from "../components/PageHeader";
 import TaskTable from "../components/TaskTable";
 import TaskModal from "../components/TaskModal";
+import CommentSection from "../components/comments/CommentSection";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
@@ -28,6 +29,7 @@ function Tasks() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
@@ -144,7 +146,7 @@ function Tasks() {
               style={{ color: "#A78D78" }}
             />
             <input
-              className="tf-input pl-9"
+              className="tf-input pl-11"
               placeholder="Search by title"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
@@ -189,9 +191,76 @@ function Tasks() {
             onAssign={handleAssignTask}
             onStatusChange={handleStatusChange}
             isAdmin={isAdmin}
+            onViewComments={(task) => setSelectedTask(task)}
           />
         )}
       </div>
+
+      {selectedTask ? (
+        <div className="fixed inset-0 z-50 flex justify-end" style={{ backgroundColor: "rgba(41,28,14,0.35)" }}>
+          <button
+            type="button"
+            className="flex-1"
+            onClick={() => setSelectedTask(null)}
+            aria-label="Close comments drawer"
+          />
+          <aside
+            className="h-full w-full max-w-2xl overflow-y-auto p-6 shadow-xl"
+            style={{ backgroundColor: "#FAF7F2", borderLeft: "1px solid #BEB5A9" }}
+          >
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-wide" style={{ color: "#A78D78" }}>
+                  Task Details
+                </p>
+                <h2 className="mt-1 text-lg font-semibold" style={{ color: "#291C0E" }}>
+                  {selectedTask.title}
+                </h2>
+                <p className="text-sm" style={{ color: "#6E473B" }}>
+                  {selectedTask.description || "No description available."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedTask(null)}
+                className="rounded-lg p-2"
+                style={{ color: "#291C0E", border: "1px solid #BEB5A9" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border p-3" style={{ borderColor: "#BEB5A9", backgroundColor: "#FFFFFF" }}>
+                <p className="text-xs uppercase tracking-wide" style={{ color: "#A78D78" }}>
+                  Priority
+                </p>
+                <p className="mt-1 text-sm font-medium" style={{ color: "#291C0E" }}>
+                  {selectedTask.priority}
+                </p>
+              </div>
+              <div className="rounded-lg border p-3" style={{ borderColor: "#BEB5A9", backgroundColor: "#FFFFFF" }}>
+                <p className="text-xs uppercase tracking-wide" style={{ color: "#A78D78" }}>
+                  Status
+                </p>
+                <p className="mt-1 text-sm font-medium" style={{ color: "#291C0E" }}>
+                  {selectedTask.status?.replaceAll("_", " ")}
+                </p>
+              </div>
+              <div className="rounded-lg border p-3" style={{ borderColor: "#BEB5A9", backgroundColor: "#FFFFFF" }}>
+                <p className="text-xs uppercase tracking-wide" style={{ color: "#A78D78" }}>
+                  Due Date
+                </p>
+                <p className="mt-1 text-sm font-medium" style={{ color: "#291C0E" }}>
+                  {selectedTask.dueDate || "—"}
+                </p>
+              </div>
+            </div>
+
+            <CommentSection taskId={selectedTask.id} />
+          </aside>
+        </div>
+      ) : null}
 
       <TaskModal
         isOpen={isTaskModalOpen}
