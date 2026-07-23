@@ -6,6 +6,14 @@ export const getCommentsByTaskId = async (taskId) => {
 };
 
 export const addComment = async (payload) => {
-  const response = await api.post("/comments", payload);
+  const formData = new FormData();
+  formData.append("taskId", payload.taskId);
+  formData.append("comment", payload.comment);
+
+  if (payload.file) {
+    formData.append("file", payload.file);
+  }
+
+  const response = await api.post("/comments", formData);
   return response.data;
 };
