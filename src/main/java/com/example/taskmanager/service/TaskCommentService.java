@@ -11,21 +11,36 @@ import com.example.taskmanager.repository.UserRepository;
 import com.example.taskmanager.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class TaskCommentService {
-
+    private final FileStorageService fileStorageService;
     private final TaskCommentRepository taskCommentRepository;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
 
-    public CommentResponse addComment(AddCommentRequest request) {
+    public CommentResponse addComment(Long taskId,
+                                      String commentText,
+                                      MultipartFile file) throws IOException {
+        String attachmentName = null;
+        String attachmentUrl = null;
+        String attachmentType = null;
+        if (file != null && !file.isEmpty()) {
 
-        Task task = taskRepository.findById(request.getTaskId())
+            attachmentName = file.getOriginalFilename();
+
+            attachmentType = file.getContentType();
+
+            attachmentUrl = fileStorageService.storeFile(file);
+
+        }
+        Task task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found"));
 
         String email = SecurityUtil.getLoggedInEmail();
@@ -34,10 +49,13 @@ public class TaskCommentService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         TaskComment comment = TaskComment.builder()
-                .comment(request.getComment())
+                .comment(commentText)
                 .task(task)
                 .user(user)
                 .createdAt(LocalDateTime.now())
+                .attachmentName(attachmentName)
+                .attachmentType(attachmentType)
+                .attachmentUrl(attachmentUrl)
                 .build();
 
         TaskComment saved = taskCommentRepository.save(comment);
@@ -61,6 +79,9 @@ public class TaskCommentService {
                 .comment(comment.getComment())
                 .userName(comment.getUser().getName())
                 .createdAt(comment.getCreatedAt())
+                .attachmentName(comment.getAttachmentName())
+                .attachmentUrl(comment.getAttachmentUrl())
+                .attachmentType(comment.getAttachmentType())
                 .build();
     }
 }

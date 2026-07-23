@@ -6,7 +6,10 @@ import com.example.taskmanager.service.TaskCommentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -16,11 +19,16 @@ public class TaskCommentController {
 
     private final TaskCommentService taskCommentService;
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<CommentResponse> addComment(
-            @RequestBody AddCommentRequest request) {
+            @RequestParam Long taskId,
+            @RequestParam String comment,
+            @RequestPart(value = "file", required = false) MultipartFile file)
+            throws IOException {
 
-        return ResponseEntity.ok(taskCommentService.addComment(request));
+        return ResponseEntity.ok(
+                taskCommentService.addComment(taskId, comment, file)
+        );
     }
 
     @GetMapping("/task/{taskId}")

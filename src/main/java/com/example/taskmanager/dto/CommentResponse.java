@@ -17,4 +17,10 @@ public class CommentResponse {
 
     private LocalDateTime createdAt;
 
+    private String attachmentName;
+
+    private String attachmentUrl;
+
+    private String attachmentType;
+
 }
