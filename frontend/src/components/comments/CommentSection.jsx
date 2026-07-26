@@ -1,3 +1,4 @@
+import { Paperclip, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addComment, getCommentsByTaskId } from "../../services/commentService";
 import CommentCard from "./CommentCard";
@@ -28,9 +29,11 @@ function CommentSection({ taskId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [newComment, setNewComment] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const newestCommentRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const trimmedComment = newComment.trim();
   const remainingChars = MAX_COMMENT_LENGTH - newComment.length;
@@ -83,8 +86,12 @@ function CommentSection({ taskId }) {
     setSubmitting(true);
     setSubmitError("");
     try {
-      await addComment({ taskId, comment: trimmedComment });
+      await addComment({ taskId, comment: trimmedComment, file: selectedFile });
       setNewComment("");
+      setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
       await fetchComments();
     } catch (err) {
       setSubmitError(err.response?.data?.message || "Unable to add comment.");
@@ -146,10 +153,59 @@ function CommentSection({ taskId }) {
           maxLength={MAX_COMMENT_LENGTH}
         />
 
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <input
+              ref={fileInputRef}
+              id={`comment-file-${taskId}`}
+              type="file"
+              className="sr-only"
+              onChange={(event) => {
+                setSelectedFile(event.target.files?.[0] || null);
+                setSubmitError("");
+              }}
+            />
+            <label
+              htmlFor={`comment-file-${taskId}`}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition hover:opacity-80"
+              style={{
+                borderColor: "#BEB5A9",
+                backgroundColor: "#FAF7F2",
+                color: "#291C0E",
+              }}
+            >
+              <Paperclip size={15} />
+              Attach file
+            </label>
+            {selectedFile ? (
+              <div
+                className="inline-flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 text-xs"
+                style={{ borderColor: "#BEB5A9", color: "#6E473B" }}
+              >
+                <span className="max-w-40 truncate">{selectedFile.name}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFile(null);
+                    if (fileInputRef.current) {
+                      fileInputRef.current.value = "";
+                    }
+                  }}
+                  className="rounded p-0.5"
+                  style={{ color: "#6E473B" }}
+                  aria-label="Remove selected attachment"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+            ) : null}
+          </div>
           <p className="text-xs" style={{ color: remainingChars < 50 ? "#6E473B" : "#A78D78" }}>
             {remainingChars} characters remaining
           </p>
+        </div>
+
+        <div className="mt-3 flex justify-end">
           <button type="submit" className="tf-btn-primary" disabled={!trimmedComment || submitting}>
             {submitting ? "Adding..." : "Add Comment"}
           </button>
