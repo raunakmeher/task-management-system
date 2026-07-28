@@ -12,7 +12,7 @@ import com.example.taskmanager.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
+import com.example.taskmanager.enums.HistoryAction;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,7 +24,7 @@ public class TaskCommentService {
     private final TaskCommentRepository taskCommentRepository;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
-
+    private final TaskHistoryService taskHistoryService;
     public CommentResponse addComment(Long taskId,
                                       String commentText,
                                       MultipartFile file) throws IOException {
@@ -59,7 +59,20 @@ public class TaskCommentService {
                 .build();
 
         TaskComment saved = taskCommentRepository.save(comment);
+        taskHistoryService.log(
+                task.getId(),
+                HistoryAction.COMMENT_ADDED,
+                "Added a comment"
+        );
+        if (file != null && !file.isEmpty()) {
 
+            taskHistoryService.log(
+                    task.getId(),
+                    HistoryAction.FILE_ATTACHED,
+                    "Attached file '" + file.getOriginalFilename() + "'"
+            );
+
+        }
         return mapToResponse(saved);
     }
 
