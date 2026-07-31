@@ -5,6 +5,7 @@ import PageHeader from "../components/PageHeader";
 import TaskTable from "../components/TaskTable";
 import TaskModal from "../components/TaskModal";
 import CommentSection from "../components/comments/CommentSection";
+import TaskHistory from "../components/TaskHistory";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
@@ -258,6 +259,7 @@ function Tasks() {
             </div>
 
             <CommentSection taskId={selectedTask.id} />
+            <TaskHistory taskId={selectedTask.id} />
           </aside>
         </div>
       ) : null}
