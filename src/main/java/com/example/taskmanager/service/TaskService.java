@@ -10,7 +10,7 @@ import com.example.taskmanager.repository.TaskRepository;
 import com.example.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import com.example.taskmanager.enums.HistoryAction;
 import java.util.List;
 
 @Service
@@ -19,7 +19,7 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
-
+    private final TaskHistoryService taskHistoryService;
     public TaskResponse createTask(TaskRequest request) {
 
         User assignedUser = userRepository.findById(request.getAssignedUserId())
@@ -34,7 +34,15 @@ public class TaskService {
                 .assignedTo(assignedUser)
                 .build();
 
-        return mapToResponse(taskRepository.save(task));
+        Task savedTask = taskRepository.save(task);
+
+        taskHistoryService.log(
+                savedTask.getId(),
+                HistoryAction.TASK_CREATED,
+                "Task '" + savedTask.getTitle() + "' created directly by admin"
+        );
+
+        return mapToResponse(savedTask);
     }
 
     public List<TaskResponse> getAllTasks() {
@@ -69,9 +77,24 @@ public class TaskService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        User previousAssignee = task.getAssignedTo();
+
         task.setAssignedTo(user);
 
-        return mapToResponse(taskRepository.save(task));
+        Task savedTask = taskRepository.save(task);
+
+        String previousName = previousAssignee != null
+                ? previousAssignee.getName()
+                : "Unassigned";
+
+        taskHistoryService.log(
+                savedTask.getId(),
+                HistoryAction.TASK_ASSIGNED,
+                "Assignment changed from " + previousName +
+                        " to " + user.getName()
+        );
+
+        return mapToResponse(savedTask);
     }
 
     public TaskResponse updateTaskStatus(Long taskId, Status status) {
@@ -79,9 +102,20 @@ public class TaskService {
         Task task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found"));
 
+        Status oldStatus = task.getStatus();
+
         task.setStatus(status);
 
-        return mapToResponse(taskRepository.save(task));
+        Task savedTask = taskRepository.save(task);
+
+        taskHistoryService.log(
+                savedTask.getId(),
+                HistoryAction.STATUS_UPDATED,
+                "Status changed from " + oldStatus +
+                        " to " + status
+        );
+
+        return mapToResponse(savedTask);
     }
 
     public DashboardResponse getDashboardStats() {
