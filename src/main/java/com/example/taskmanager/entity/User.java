@@ -33,5 +33,8 @@ public class User {
     private List<Task> tasks;
 
     @OneToMany(mappedBy = "user")
+    private List<TaskHistory> history;
+
+    @OneToMany(mappedBy = "user")
     private List<TaskComment> comments;
 }

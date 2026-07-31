@@ -20,11 +20,12 @@ import com.example.taskmanager.dto.changerequest.AssignTaskRequestDto;
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.dto.changerequest.UpdateStatusRequestDto;
 import java.util.Comparator;
+import com.example.taskmanager.enums.HistoryAction;
 import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ChangeRequestService {
-
+    private final TaskHistoryService taskHistoryService;
     private final ChangeRequestRepository changeRequestRepository;
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
@@ -112,7 +113,15 @@ public class ChangeRequestService {
         request.setApprovedAt(LocalDateTime.now());
 
         changeRequestRepository.save(request);
+        if (request.getTask() != null) {
 
+            taskHistoryService.log(
+                    request.getTask().getId(),
+                    HistoryAction.REQUEST_APPROVED,
+                    request.getRequestType() + " request approved"
+            );
+
+        }
         return "Request approved successfully.";
     }
     private void createTask(ChangeRequest request) {
@@ -126,7 +135,13 @@ public class ChangeRequestService {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        taskRepository.save(task);
+        Task savedTask = taskRepository.save(task);
+
+        taskHistoryService.log(
+                savedTask.getId(),
+                HistoryAction.TASK_CREATED,
+                "Task '" + savedTask.getTitle() + "' was created."
+        );
 
     }
     private void assignTask(ChangeRequest request) {
@@ -135,16 +150,30 @@ public class ChangeRequestService {
 
         task.setAssignedTo(request.getRequestedAssignee());
 
-        taskRepository.save(task);
+        Task savedTask = taskRepository.save(task);
+
+        taskHistoryService.log(
+                savedTask.getId(),
+                HistoryAction.TASK_ASSIGNED,
+                "Task assigned to " + request.getRequestedAssignee().getName()
+        );
 
     }
     private void updateTaskStatus(ChangeRequest request) {
 
         Task task = request.getTask();
 
+        Status oldStatus = task.getStatus();
+
         task.setStatus(request.getRequestedStatus());
 
-        taskRepository.save(task);
+        Task savedTask = taskRepository.save(task);
+
+        taskHistoryService.log(
+                savedTask.getId(),
+                HistoryAction.STATUS_UPDATED,
+                "Status changed from " + oldStatus + " to " + request.getRequestedStatus()
+        );
 
     }
     public String updateStatusRequest(UpdateStatusRequestDto request) {
@@ -196,7 +225,15 @@ public class ChangeRequestService {
         request.setRemarks(remarks);
 
         changeRequestRepository.save(request);
+        if (request.getTask() != null) {
 
+            taskHistoryService.log(
+                    request.getTask().getId(),
+                    HistoryAction.REQUEST_REJECTED,
+                    request.getRequestType() + " request rejected. Reason: " + remarks
+            );
+
+        }
         return "Request rejected successfully.";
 
     }

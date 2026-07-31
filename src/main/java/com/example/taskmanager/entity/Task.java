@@ -43,6 +43,9 @@ public class Task {
     @JoinColumn(name = "assigned_to")
     private User assignedTo;
 
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL)
+    private List<TaskHistory> history;
+
     @PrePersist
     public void prePersist() {
         createdAt = LocalDateTime.now();
