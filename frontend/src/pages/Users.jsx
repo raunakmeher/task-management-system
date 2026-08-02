@@ -104,7 +104,12 @@ function Users() {
               style={{ color: "#A78D78" }}
             />
             <input
+<<<<<<< Updated upstream
               className="tf-input pl-9"
+=======
+              className="tf-input"
+              style={{ paddingLeft: "3rem" }}
+>>>>>>> Stashed changes
               placeholder="Search by name or email"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}

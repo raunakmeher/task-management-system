@@ -22,6 +22,7 @@ function Tasks() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
+  const [assigneeFilter, setAssigneeFilter] = useState("ALL");
 
   const loadData = async () => {
     setLoading(true);
@@ -46,9 +47,11 @@ function Tasks() {
       const matchesTitle = task.title?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === "ALL" || task.status === statusFilter;
       const matchesPriority = priorityFilter === "ALL" || task.priority === priorityFilter;
-      return matchesTitle && matchesStatus && matchesPriority;
+      const matchesAssignee =
+        assigneeFilter === "ALL" || String(task.assignedUserId) === assigneeFilter;
+      return matchesTitle && matchesStatus && matchesPriority && matchesAssignee;
     });
-  }, [tasks, searchTerm, statusFilter, priorityFilter]);
+  }, [tasks, searchTerm, statusFilter, priorityFilter, assigneeFilter]);
 
   const handleCreateTask = async (payload) => {
     setSaving(true);
@@ -109,7 +112,12 @@ function Tasks() {
               style={{ color: "#A78D78" }}
             />
             <input
+<<<<<<< Updated upstream
               className="tf-input pl-9"
+=======
+              className="tf-input"
+              style={{ paddingLeft: "3rem" }}
+>>>>>>> Stashed changes
               placeholder="Search by title"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
@@ -134,6 +142,18 @@ function Tasks() {
             <option value="LOW">LOW</option>
             <option value="MEDIUM">MEDIUM</option>
             <option value="HIGH">HIGH</option>
+          </select>
+          <select
+            className="tf-input md:w-auto"
+            value={assigneeFilter}
+            onChange={(event) => setAssigneeFilter(event.target.value)}
+          >
+            <option value="ALL">All Users</option>
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
           </select>
         </div>
 
