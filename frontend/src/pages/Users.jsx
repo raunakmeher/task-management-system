@@ -54,7 +54,8 @@ function Users() {
               style={{ color: "#A78D78" }}
             />
             <input
-              className="tf-input pl-11"
+              className="tf-input"
+              style={{ paddingLeft: "3.25rem" }}
               placeholder="Search by name or email"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}

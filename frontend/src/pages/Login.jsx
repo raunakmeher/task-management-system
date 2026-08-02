@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { login as loginApi } from "../services/authService";
@@ -9,6 +10,7 @@ function Login() {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -61,14 +63,27 @@ function Login() {
             onChange={(event) => setFormData((prev) => ({ ...prev, email: event.target.value }))}
             required
           />
-          <input
-            type="password"
-            className="tf-input"
-            placeholder="Password"
-            value={formData.password}
-            onChange={(event) => setFormData((prev) => ({ ...prev, password: event.target.value }))}
-            required
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              className="tf-input"
+              style={{ paddingRight: "3rem" }}
+              placeholder="Password"
+              value={formData.password}
+              onChange={(event) => setFormData((prev) => ({ ...prev, password: event.target.value }))}
+              required
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2"
+              style={{ color: "#6E473B" }}
+              onClick={() => setShowPassword((previous) => !previous)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
           <button type="submit" disabled={loading} className="tf-btn-primary w-full">
             {loading ? "Signing in..." : "Sign in"}
           </button>

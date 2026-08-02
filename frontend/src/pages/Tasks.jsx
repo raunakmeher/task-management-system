@@ -34,6 +34,7 @@ function Tasks() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
+  const [assigneeFilter, setAssigneeFilter] = useState("ALL");
 
   const loadData = async () => {
     setLoading(true);
@@ -55,12 +56,17 @@ function Tasks() {
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
-      const matchesTitle = task.title?.toLowerCase().includes(searchTerm.toLowerCase());
+      const query = searchTerm.toLowerCase();
+      const matchesSearch =
+        task.title?.toLowerCase().includes(query) ||
+        task.assignedUserName?.toLowerCase().includes(query);
       const matchesStatus = statusFilter === "ALL" || task.status === statusFilter;
       const matchesPriority = priorityFilter === "ALL" || task.priority === priorityFilter;
-      return matchesTitle && matchesStatus && matchesPriority;
+      const matchesAssignee =
+        assigneeFilter === "ALL" || String(task.assignedUserId) === assigneeFilter;
+      return matchesSearch && matchesStatus && matchesPriority && matchesAssignee;
     });
-  }, [tasks, searchTerm, statusFilter, priorityFilter]);
+  }, [tasks, searchTerm, statusFilter, priorityFilter, assigneeFilter]);
 
   const handleCreateTask = async (payload) => {
     setSaving(true);
@@ -147,8 +153,9 @@ function Tasks() {
               style={{ color: "#A78D78" }}
             />
             <input
-              className="tf-input pl-11"
-              placeholder="Search by title"
+              className="tf-input"
+              style={{ paddingLeft: "3.25rem" }}
+              placeholder="Search by title or user"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -172,6 +179,18 @@ function Tasks() {
             <option value="LOW">LOW</option>
             <option value="MEDIUM">MEDIUM</option>
             <option value="HIGH">HIGH</option>
+          </select>
+          <select
+            className="tf-input md:w-auto"
+            value={assigneeFilter}
+            onChange={(event) => setAssigneeFilter(event.target.value)}
+          >
+            <option value="ALL">All Users</option>
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
           </select>
         </div>
 
