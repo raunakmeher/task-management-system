@@ -1,6 +1,6 @@
-# Task Management System
+# TaskFlow
 
-A full-stack **Task Management System** built using **Spring Boot, React, MySQL, and Tailwind CSS** to streamline task assignment, tracking, and approval within an organization. The application features **JWT-based authentication**, **role-based access control**, and a **Maker-Checker workflow** to ensure secure and controlled task operations.
+A full-stack **task and workflow management application** built using **Spring Boot, React, MySQL, and Tailwind CSS** to manage task assignment, tracking, and approval within an organization. The system implements **JWT-based authentication**, **role-based access control**, and a **Maker-Checker workflow** to provide secure and controlled task operations.
 
 ---
 
@@ -12,6 +12,8 @@ A full-stack **Task Management System** built using **Spring Boot, React, MySQL,
 - Update task status and priority
 - Dashboard with task progress tracking
 - **Task Comments** for collaboration and discussions
+- **File Attachments** for uploading and managing files associated with tasks
+- **Task History** for maintaining an audit trail of task actions and status changes
 - **Maker-Checker approval workflow** for:
   - Task creation
   - Task assignment
@@ -134,8 +136,9 @@ npm run dev
 
 ##  Future Enhancements
 
-- File Attachments
-- Task History (Audit Log)
+- Email and in-app notifications for task assignments, approvals, rejections, and status changes
+- Automated reminders for pending approvals and overdue tasks
+- Advanced analytics and reporting for task performance and workflow metrics
 
 ---
 
